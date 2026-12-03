@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe Compensar 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: informe operativo sobrio, como una oficina de planeación que rinde cuentas al cliente.
+   IDEA: el tablero de control mensual del contrato Quick–Compensar: un periodo, cifras y alertas.
+   PICTURE: columnas mensuales grandes del volumen radicado, con el periodo filtrado resaltado.
+   COLOUR and TYPE: colores institucionales Compensar: blanco, naranja #ff6600, gris #2f2f2f; rojo solo para alertas; Schibsted Grotesk.
+   LAYOUT: filtro de meses arriba, titular con hallazgo, KPIs, luego una sección por hoja del archivo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1411);--soft:light-dark(#fff4ec,#2a1d15);--panel:light-dark(#fff,#241a14);--ink:light-dark(#2f2f2f,#f3ede8);--mut:light-dark(#666,#b3a89f);--line:light-dark(#f1dccb,#4a3324);--bar:#ff6600;--bar2:light-dark(#ffd2b3,#6b3d1f);--acc:light-dark(#b42318,#ff7a6b);--ok:light-dark(#1d6b3a,#5fc183)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:auto}
+h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:28px;line-height:1.1;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0;max-width:75ch}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid #ff6600}.logo{height:40px;width:auto;display:block}:root[data-theme=dark] .logo{background:#fff;padding:4px 8px;border-radius:6px}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{background:#fff;padding:4px 8px;border-radius:6px}}
+.top .band{padding-block:10px;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.top b{font-size:15px}
+label{font-size:14px;color:var(--mut)}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+button{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ff6600;outline-offset:2px}
+.nav{display:flex;gap:6px;overflow-x:auto;margin-left:auto}.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 10px;border-radius:8px}.nav a:hover{background:var(--soft);color:#c24e00}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-top:4px solid #ff6600;border-radius:12px;overflow:hidden;margin-top:18px}
+.k{background:var(--panel);padding:14px 16px}.k span{display:block;font-size:13px;color:var(--mut)}.k b{display:block;color:light-dark(#d95500,#ff8a3d);font-size:clamp(24px,2.6vw,32px);line-height:1.15;white-space:nowrap}.k small{font-size:13px;color:var(--mut)}
+.alerts{margin:18px 0 0;padding:14px 18px;background:var(--soft);border-left:4px solid var(--acc);border-radius:0 12px 12px 0}
+.alerts ul{margin:6px 0 0;padding-left:20px}.alerts li{margin:3px 0}
+section{border-top:1px solid var(--line)}section:nth-of-type(even){background:var(--soft)}h2{color:light-dark(#d95500,#ff8a3d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.wide{grid-column:1/-1}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.big{height:300px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{height:14px;background:var(--line);border-radius:0 4px 4px 0;position:relative}
+.row .t i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:0 4px 4px 0}
+.row .t i.a{background:var(--acc)}.row .t i.g{background:var(--ok)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.tag.no{color:var(--acc);border-color:var(--acc)}.tag.si{color:var(--ok);border-color:var(--ok)}
+.scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .12s;z-index:9}
+.load{padding:40px 0;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em}.nav{margin-left:0;width:100%}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><div class="band">
+  <img class="logo" src="logo.webp" alt="Compensar"><b>Informe de operación · Quick</b>
+  <label for="m1">Desde</label><select id="m1"></select>
+  <label for="m2">Hasta</label><select id="m2"></select>
+  <button id="all" type="button" style="background:#ff6600;color:#fff;border-color:#ff6600">Todo el año</button>
+  <nav class="nav"><a href="#radicacion">Radicación</a><a href="#mensajeria">Mensajería</a><a href="#inmediatos">Inmediatos</a><a href="#llegada">Puntualidad</a><a href="#nc">No conformidades</a></nav>
+</div></div>
+
+<header class="band">
+  <p class="sub" id="per">Cargando datos…</p>
+  <h1 id="title">Informe de operación Compensar 2026</h1>
+  <p class="sub">Fuente: archivo V1 BI COMPENSAR (hojas Radicaciones, Mensajería, Inmediatos, Informe de Llegada, No Conformidades, NC Planes de Acción y Tarifas). Todo el informe responde al filtro de meses.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="alerts" id="alerts"></div>
+</header>
+
+<section id="radicacion"><div class="band">
+  <h2>Radicación de correspondencia</h2>
+  <p class="sub">Radicados por ventanilla, canal, tipo de documento y oportunidad de entrega (días entre la fecha de radicación y la de entrega).</p>
+  <div class="grid">
+    <div class="card wide"><h3>Radicados por mes</h3><div class="fig big"><svg id="c-rad"></svg></div></div>
+    <div class="card"><h3>Por sede de radicación</h3><div class="rows" id="r-sede"></div></div>
+    <div class="card"><h3>Oportunidad de entrega</h3><div class="rows" id="r-op"></div><p class="note">“Sin dato / inconsistente”: sin fecha de entrega o con fecha de entrega anterior a la de radicación.</p></div>
+    <div class="card"><h3>Canal de entrada</h3><div class="rows" id="r-canal"></div><h3 style="margin-top:16px">Destino</h3><div class="rows" id="r-dest"></div></div>
+    <div class="card"><h3>Tipo de documento</h3><div class="rows" id="r-tipo"></div></div>
+    <div class="card"><h3>Estado del radicado</h3><div class="rows" id="r-estado"></div></div>
+    <div class="card"><h3>Proceso destino</h3><div class="rows" id="r-proc"></div></div>
+    <div class="card"><h3>Radicados por usuario</h3><div class="rows" id="r-usr"></div><p class="note">Se unificaron los usuarios con y sin el prefijo EXTQHEL.</p></div>
+    <div class="card"><h3>Por día de la semana</h3><div class="rows" id="r-dow"></div></div>
+    <div class="card wide"><h3>Por hora de radicación</h3><div class="fig"><svg id="c-hora"></svg></div></div>
+  </div>
+</div></section>
+
+<section id="mensajeria"><div class="band">
+  <h2>Mensajería (rutas y servicios)</h2>
+  <p class="sub">Servicios de la plataforma Quick por fecha de servicio: efectividad, novedades, conductores y sedes atendidas.</p>
+  <div class="grid">
+    <div class="card wide"><h3>Servicios por mes</h3><div class="fig big"><svg id="c-men"></svg></div></div>
+    <div class="card"><h3>Resultado del servicio</h3><div class="rows" id="m-alc"></div><h3 style="margin-top:16px">Estado en plataforma</h3><div class="rows" id="m-estado"></div></div>
+    <div class="card"><h3>Novedades reportadas</h3><div class="rows" id="m-nov"></div><p class="note">Sin contar “Sin novedad” ni “Entregado”.</p></div>
+    <div class="card"><h3>Tipo de servicio</h3><div class="rows" id="m-tserv"></div></div>
+    <div class="card"><h3>Ciudad</h3><div class="rows" id="m-ciudad"></div></div>
+    <div class="card"><h3>Tiempo de atención</h3><div class="rows" id="m-tat"></div><p class="note">De “aceptado” a “finalizado”. Algunos registros traen la fecha dañada (“#####”) y quedan sin dato.</p></div>
+    <div class="card"><h3>Buzones: lo encontrado</h3><div class="rows" id="m-buz"></div></div>
+    <div class="card"><h3>Servicios por conductor (top 15)</h3><div class="rows" id="m-cond"></div></div>
+    <div class="card"><h3>Sedes más atendidas</h3><div class="rows" id="m-cli"></div></div>
+    <div class="card"><h3>Servicios creados por</h3><div class="rows" id="m-crea"></div></div>
+  </div>
+</div></section>
+
+<section id="inmediatos"><div class="band">
+  <h2>Servicios inmediatos</h2>
+  <p class="sub">Órdenes a demanda (trayectos y motorizados). El valor es un estimado: cantidad × tarifa de la hoja TARIFAS, sin retornos ni IVA.</p>
+  <div class="grid">
+    <div class="card wide"><h3>Órdenes por mes</h3><div class="fig"><svg id="c-inm"></svg></div></div>
+    <div class="card"><h3>Cantidad por servicio</h3><div class="rows" id="i-serv"></div></div>
+    <div class="card"><h3>Valor estimado por servicio</h3><div class="rows" id="i-val"></div></div>
+    <div class="card"><h3>Procesos que más piden</h3><div class="rows" id="i-proc"></div></div>
+  </div>
+</div></section>
+
+<section id="llegada"><div class="band">
+  <h2>Puntualidad de llegada del personal</h2>
+  <p class="sub">Registros del Informe de Llegada: cumple si la hora de ingreso está dentro del horario.</p>
+  <div class="grid">
+    <div class="card wide"><h3>% de llegadas a tiempo por mes</h3><div class="fig"><svg id="c-lle"></svg></div></div>
+    <div class="card"><h3>Por ventanilla o ruta</h3><div class="rows" id="l-ven"></div></div>
+    <div class="card"><h3>Por persona (de menor a mayor cumplimiento)</h3><div class="scroll"><table class="stack"><thead><tr><th>Persona</th><th class="r">Registros</th><th class="r">Tarde</th><th class="r">% a tiempo</th></tr></thead><tbody id="l-per"></tbody></table></div></div>
+  </div>
+</div></section>
+
+<section id="nc"><div class="band">
+  <h2>No conformidades y planes de acción</h2>
+  <p class="sub">NC radicadas por Compensar a Quick, tiempos de respuesta frente al ANS y estado de los planes de acción.</p>
+  <div class="grid">
+    <div class="card wide"><h3>NC recibidas por mes</h3><div class="fig"><svg id="c-nc"></svg></div></div>
+    <div class="card"><h3>Cumplimiento ANS de respuesta</h3><div class="rows" id="n-ans"></div></div>
+    <div class="card"><h3>Planes: causa / indicador</h3><div class="rows" id="p-causa"></div><h3 style="margin-top:16px">Estado del plan</h3><div class="rows" id="p-est"></div></div>
+    <div class="card"><h3>Planes: subcausa</h3><div class="rows" id="p-sub"></div></div>
+    <div class="card"><h3>Planes: ruta o área</h3><div class="rows" id="p-ruta"></div></div>
+    <div class="card wide"><h3>Detalle de no conformidades</h3><input type="search" id="q" placeholder="Buscar por número o motivo…" aria-label="Buscar no conformidad">
+      <div class="scroll"><table class="stack"><thead><tr><th>NC</th><th>Recepción</th><th class="r">Días resp.</th><th class="r">Días plan</th><th>ANS</th><th>Motivo</th></tr></thead><tbody id="n-list"></tbody></table></div></div>
+  </div>
+</div></section>
+<footer class="band"><p class="note">Informe generado el 3 de diciembre de 2026 a partir de los datos del archivo. Radicación y mensajería van hasta el 30 de noviembre.</p></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DOW=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('es-CO');const fN=v=>nf.format(Math.round(v));
+const fP=v=>isFinite(v)?(v*100).toFixed(1).replace('.',',')+'%':'—';
+const fM=v=>'$'+(v>=1e6?(v/1e6).toFixed(1).replace('.',',')+' M':nf.format(Math.round(v)));
+let D,a=1,b=12;const tip=$('tip');
+const inR=m=>m>=a&&m<=b;
+const all=()=>a===1&&b===12;
+function sum(cube){const o={};for(const [m,k,v] of cube)if(inR(m))o[k]=(o[k]||0)+v;return o}
+function byM(cube){const o=Array(12).fill(0);for(const r of cube)o[r[0]-1]+=r[r.length-1];return o}
+function total(o){return Object.values(o).reduce((s,v)=>s+v,0)}
+function rows(id,o,opt={}){
+  let e=Object.entries(o);if(!opt.keep)e.sort((x,y)=>y[1]-x[1]);if(opt.order)e=opt.order.filter(k=>k in o).map(k=>[k,o[k]]);
+  if(opt.lim)e=e.slice(0,opt.lim);const T=opt.tot??total(o);const mx=Math.max(1,...e.map(x=>x[1]));
+  $(id).innerHTML=e.length?e.map(([k,v])=>{const cls=opt.cls?opt.cls(k):'';const lab=opt.lab?opt.lab(k):k;
+    const val=opt.fmt?opt.fmt(v):(opt.pct===false?fN(v):fN(v));
+    return `<div class="row" title="${esc(lab)}: ${esc(val)}${opt.pct===false?'':' ('+fP(v/T)+')'}"><span class="n">${esc(lab)}</span><span class="t"><i class="${cls}" style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="v">${opt.pct===false?esc(val):fP(v/T)}</span></div>`}).join(''):'<p class="note">Sin datos en este periodo.</p>'}
+const charts={};
+function cols(id,vals,labels,fmt,opt={}){
+  const s=$(id);charts[id]=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pad={l:8,r:8,t:22,b:24};
+    const n=vals.length,bw=(W-pad.l-pad.r)/n,mx=Math.max(...vals.filter(isFinite),opt.max||0)||1;const ih=H-pad.t-pad.b;
+    let g=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="var(--line)"/>`;
+    vals.forEach((v,i)=>{const x=pad.l+i*bw+bw*.18,w=bw*.64;const on=opt.sel?opt.sel(i):true;const h=isFinite(v)?v/mx*ih:0;const y=H-pad.b-h;
+      g+=`<path d="M${x},${H-pad.b}V${y+Math.min(4,h)}q0,-4 4,-4h${w-8}q4,0 4,4V${H-pad.b}Z" fill="${on?'var(--bar)':'var(--bar2)'}" data-t="${esc(labels[i]+': '+(isFinite(v)?fmt(v):'sin datos'))}"/>`;
+      if(isFinite(v)&&v>0&&(W>520||on))g+=`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(fmt(v,1))}</text>`;
+      if(W>420||i%2===0)g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(labels[i])}</text>`;
+      g+=`<rect x="${pad.l+i*bw}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent" data-t="${esc(labels[i]+': '+(isFinite(v)?fmt(v):'sin datos'))}"/>`});
+    s.innerHTML=g};charts[id]()}
+document.addEventListener('pointermove',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t){tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY-36)+'px'}else tip.style.opacity=0});
+const ro=new ResizeObserver(()=>Object.values(charts).forEach(f=>f()));
+function render(){
+  const R=D.rad,M=D.men,I=D.inm,L=D.lle,P=D.pla;const sel=i=>inR(i+1);
+  $('per').textContent=all()?'Periodo: enero a diciembre de 2026':`Periodo: ${MESL[a-1]} a ${MESL[b-1]} de 2026`;
+  // radicación
+  const sede=sum(R.sede),rT=total(sede),op=sum(R.op);
+  const mismo=(op['Mismo día']||0)/rT;
+  const mAlc=sum(M.alc),mT=total(mAlc),ef=(mAlc['Efectivo']||0)/mT;
+  const iServ=sum(I.serv),iVal=total(sum(I.val)),iOrd=I.ord.filter(x=>inR(x[0])).reduce((s,x)=>s+x[1],0);
+  const lv={};let lc=0,lt=0;for(const [m,v,c,n] of L.ven)if(inR(m)){lt+=n;if(c==='cumple')lc+=n;lv[v]=lv[v]||{c:0,t:0};lv[v].t+=n;if(c==='cumple')lv[v].c+=n}
+  const ncs=D.nc.list.filter(x=>inR(x[0]));const ncNo=ncs.filter(x=>x[5]==='No cumple').length;
+  const avgR=ncs.length?ncs.reduce((s,x)=>s+(x[3]||0),0)/ncs.length:NaN;
+  $('title').textContent=`${fN(rT)} radicados y ${fN(mT)} servicios de mensajería; ${fP(mismo)} de lo radicado se entregó el mismo día`;
+  $('kpis').innerHTML=[['Radicados',fN(rT),`${fP(mismo)} entregado el mismo día`],['Servicios de mensajería',fN(mT),`${fP(ef)} efectivos`],['Inmediatos',fN(iOrd)+' órdenes',`≈ ${fM(iVal)} estimado`],['Puntualidad personal',fP(lc/lt),`${fN(lt-lc)} llegadas tarde de ${fN(lt)}`],['No conformidades',fN(ncs.length),`${fN(ncNo)} sin cumplir ANS de respuesta`],['Respuesta a NC',isFinite(avgR)?avgR.toFixed(1).replace('.',',')+' días':'—','promedio hasta responder']]
+    .map(([t,v,s])=>`<div class="k"><span>${t}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+  // alertas
+  const nov=sum(M.nov);delete nov['SIN NOVEDAD'];delete nov['ENTREGADO'];delete nov['SIN REGISTRO'];
+  const topNov=Object.entries(nov).sort((x,y)=>y[1]-x[1])[0];
+  const worstV=Object.entries(lv).filter(x=>x[1].t>=10).sort((x,y)=>x[1].c/x[1].t-y[1].c/y[1].t)[0];
+  const est=sum(R.estado);const pend=(est['PENDIENTE ENTREGA']||0)+(est['ASIGNADO']||0);
+  const planP=sum(P.est);const pp=(planP['PENDIENTE']||0)+(planP['ENVIADO – FALTA PLAN']||0)+(planP['EN PROCESO']||0);
+  const al=[];
+  if(ncs.length)al.push(`${fN(ncNo)} de ${fN(ncs.length)} no conformidades (${fP(ncNo/ncs.length)}) se respondieron fuera del ANS.`);
+  if(pp&&all())al.push(`${fN(pp)} planes de acción siguen pendientes, en proceso o sin plan enviado.`);
+  if(lt)al.push(`Puntualidad del personal en ${fP(lc/lt)}${worstV?`; la ventanilla o ruta más baja es ${worstV[0]} (${fP(worstV[1].c/worstV[1].t)})`:''}.`);
+  if(topNov)al.push(`La novedad más frecuente en mensajería es “${topNov[0].toLowerCase()}” (${fN(topNov[1])} servicios).`);
+  if(pend)al.push(`${fN(pend)} radicados figuran como “asignado” o “pendiente entrega”.`);
+  $('alerts').innerHTML='<b>Qué atender</b><ul>'+al.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  // radicación detalle
+  cols('c-rad',byM(R.sede),MES,(v)=>fN(v),{sel});
+  rows('r-sede',sede);rows('r-op',op,{order:['Mismo día','1 día','2–3 días','4+ días','Sin dato / inconsistente'],cls:k=>k==='4+ días'||k.startsWith('Sin')?'a':''});
+  rows('r-canal',sum(R.canal));rows('r-dest',sum(R.dest));rows('r-tipo',sum(R.tipo));rows('r-estado',est);rows('r-proc',sum(R.proc));rows('r-usr',sum(R.usr));
+  rows('r-dow',sum(R.dow),{order:['0','1','2','3','4','5','6'],lab:k=>DOW[+k]});
+  const hr=sum(R.hora);const hk=Array.from({length:17},(_,i)=>String(i+5).padStart(2,'0')+'h');cols('c-hora',hk.map(k=>hr[k]||0),hk,v=>fN(v));
+  // mensajería
+  cols('c-men',byM(M.alc),MES,v=>fN(v),{sel});
+  rows('m-alc',mAlc,{cls:k=>k==='Efectivo'?'g':'a'});rows('m-estado',sum(M.estado));
+  rows('m-nov',nov,{pct:false});rows('m-tserv',sum(M.tserv));rows('m-ciudad',sum(M.ciudad));
+  const tat=sum(M.tat);rows('m-tat',tat,{order:['≤5 min','5–15 min','15–30 min','30–60 min','>60 min','Sin dato']});
+  const sm=c=>c.filter(x=>inR(x[0])).reduce((s,x)=>s+x[1],0);
+  rows('m-buz',{'Documentos recibidos':sm(M.docs),'PQRS encontradas':sm(M.pqrs),'Servicios sin foto de evidencia':sm(M.sinfoto)},{pct:false,keep:true,cls:k=>k.startsWith('Serv')?'a':''});
+  rows('m-cond',sum(M.cond),{lim:15,pct:false});rows('m-cli',sum(M.cli),{lim:16,pct:false});rows('m-crea',sum(M.crea),{pct:false});
+  // inmediatos
+  cols('c-inm',byM(I.ord.map(x=>[x[0],x[1]])),MES,v=>fN(v),{sel});
+  rows('i-serv',iServ,{pct:false});rows('i-val',sum(I.val),{pct:false,fmt:fM});rows('i-proc',sum(I.proc),{pct:false});
+  // llegada
+  const lm=Array(12).fill(0),lmc=Array(12).fill(0);for(const [m,v,c,n] of L.ven){lm[m-1]+=n;if(c==='cumple')lmc[m-1]+=n}
+  cols('c-lle',lm.map((n,i)=>n?lmc[i]/n:NaN),MES,v=>fP(v),{sel,max:1});
+  rows('l-ven',Object.fromEntries(Object.entries(lv).map(([k,x])=>[k,x.c/x.t])),{pct:false,fmt:fP,cls:k=>lv[k].c/lv[k].t<.85?'a':''});
+  const pr={};for(const [m,p,c,n] of L.per)if(inR(m)){pr[p]=pr[p]||{c:0,t:0};pr[p].t+=n;if(c==='cumple')pr[p].c+=n}
+  $('l-per').innerHTML=Object.entries(pr).sort((x,y)=>x[1].c/x[1].t-y[1].c/y[1].t||y[1].t-x[1].t).map(([p,x])=>`<tr><td>${esc(p)}</td><td class="r">${fN(x.t)}</td><td class="r">${fN(x.t-x.c)}</td><td class="r">${fP(x.c/x.t)}</td></tr>`).join('');
+  // NC
+  const nm=Array(12).fill(0);D.nc.list.forEach(x=>nm[x[0]-1]++);cols('c-nc',nm,MES,v=>fN(v),{sel});
+  const ans={};ncs.forEach(x=>ans[x[5]]=(ans[x[5]]||0)+1);rows('n-ans',ans,{cls:k=>k==='Cumple'?'g':k==='No cumple'?'a':''});
+  const ps=c=>{const o={};for(const [m,k,v] of c)if(inR(m)||(m===0&&all()))o[k]=(o[k]||0)+v;return o};
+  rows('p-causa',ps(P.causa),{pct:false});rows('p-est',ps(P.est),{pct:false});rows('p-sub',ps(P.sub),{pct:false});rows('p-ruta',ps(P.ruta),{pct:false,lim:12});
+  listNC();
+}
+function listNC(){const q=$('q').value.trim().toLowerCase();
+  const l=D.nc.list.filter(x=>inR(x[0])&&(!q||(x[1]+' '+x[6]).toLowerCase().includes(q)));
+  $('n-list').innerHTML=l.length?l.map(x=>`<tr><td style="white-space:nowrap">${esc(x[1])}</td><td style="white-space:nowrap">${esc(x[2])}</td><td class="r">${x[3]??'—'}</td><td class="r">${x[4]??'—'}</td><td><span class="tag ${x[5]==='Cumple'?'si':x[5]==='No cumple'?'no':''}">${esc(x[5])}</span></td><td>${esc(x[6])}</td></tr>`).join(''):'<tr><td colspan="6">Sin resultados.</td></tr>'}
+const s1=$('m1'),s2=$('m2');MES.forEach((m,i)=>{s1.add(new Option(MESL[i][0].toUpperCase()+MESL[i].slice(1),i+1));s2.add(new Option(MESL[i][0].toUpperCase()+MESL[i].slice(1),i+1))});s2.value=12;
+function setR(){a=+s1.value;b=+s2.value;if(a>b){[a,b]=[b,a];s1.value=a;s2.value=b}try{localStorage.setItem('ic-rng',a+','+b)}catch(e){}render()}
+s1.onchange=setR;s2.onchange=setR;$('all').onclick=()=>{s1.value=1;s2.value=12;setR()};$('q').oninput=listNC;
+try{const v=(localStorage.getItem('ic-rng')||'').split(',');if(v.length===2){s1.value=v[0];s2.value=v[1]}}catch(e){}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;a=+s1.value;b=+s2.value;render();document.querySelectorAll('.fig svg').forEach(s=>ro.observe(s))}).catch(()=>{$('per').textContent='No se pudieron cargar los datos.'});
+}
+</script>
+</body>
+</html>
