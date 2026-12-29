@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function miembro() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/miembros/$(request.auth.uid));
+    }
+    function nombre() {
+      return get(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.nombre;
+    }
+
+    // Nombres permitidos: cada uno se puede registrar UNA sola vez
+    match /slots/{n} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && n in ['viviana', 'zuli', 'giovanni', 'diana', 'lorena', 'edduar']
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.nombre == n;
+      allow update, delete: if false;
+    }
+
+    match /miembros/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && getAfter(/databases/$(database)/documents/slots/$(request.resource.data.nombre)).data.uid == uid;
+      allow update, delete: if false;
+    }
+
+    // Datos del informe: solo los usuarios registrados los leen; solo Edduar los actualiza
+    match /informe/{d} {
+      allow read: if miembro();
+      allow write: if miembro() && nombre() == 'edduar';
+    }
+  }
+}

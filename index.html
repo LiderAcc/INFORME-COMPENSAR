@@ -59,15 +59,40 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;width:100%;paddin
 .load{padding:40px 0;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em}.nav{margin-left:0;width:100%}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(6vh,24px) 16px}
+body.ok .gate{display:none}body:not(.ok) .app{display:none}
+.box{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-top:6px solid #ff6600;border-radius:14px;padding:24px}
+.box img{height:46px;margin-bottom:14px}.box h2{font-size:26px;margin:0 0 4px}
+.tabs{display:flex;gap:6px;margin:16px 0}.tabs button{flex:1}.tabs button[aria-selected=true]{background:#ff6600;color:#fff;border-color:#ff6600}
+.f{display:grid;gap:4px;margin-bottom:12px}.f input,.f select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.go{width:100%;background:#ff6600;color:#fff;border-color:#ff6600;font-weight:700}
+.msg{min-height:1.4em;font-size:14px;margin:8px 0 0}.msg.e{color:var(--acc)}.msg.s{color:var(--ok)}
+.link{background:none;border:0;color:#c24e00;text-decoration:underline;padding:6px 0;min-height:auto}
+.who{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="gate" id="gate"><div class="box">
+  <img src="logo.webp" alt="Compensar"><h2>Informe de operación</h2><p class="sub">Acceso solo para el equipo autorizado.</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="t-in" aria-selected="true">Ingresar</button><button type="button" role="tab" id="t-up" aria-selected="false">Primera vez</button></div>
+  <form id="f-in"><div class="f"><label for="e1">Correo</label><input id="e1" type="email" autocomplete="email" required></div>
+    <div class="f"><label for="p1">Contraseña</label><input id="p1" type="password" autocomplete="current-password" required></div>
+    <button class="go" type="submit">Ingresar</button><button class="link" type="button" id="olv">Olvidé mi contraseña</button></form>
+  <form id="f-up" hidden><div class="f"><label for="nom">¿Quién eres?</label><select id="nom" required></select></div>
+    <div class="f"><label for="e2">Tu correo</label><input id="e2" type="email" autocomplete="email" required></div>
+    <div class="f"><label for="p2">Crea una contraseña (mínimo 6 caracteres)</label><input id="p2" type="password" minlength="6" autocomplete="new-password" required></div>
+    <div class="f"><label for="p3">Repite la contraseña</label><input id="p3" type="password" minlength="6" autocomplete="new-password" required></div>
+    <button class="go" type="submit">Crear mi usuario</button></form>
+  <p class="msg" id="msg" role="status"></p>
+</div></div>
+<div class="app">
 <div class="top"><div class="band">
   <img class="logo" src="logo.webp" alt="Compensar"><b>Informe de operación · Quick</b>
   <label for="m1">Periodo desde</label><select id="m1"></select>
   <label for="m2">Hasta</label><select id="m2"></select>
   <button id="all" type="button" style="background:#ff6600;color:#fff;border-color:#ff6600">Todos los periodos</button>
+  <span class="who"><span id="quien"></span><button type="button" id="salir">Salir</button></span>
   <nav class="nav"><a href="#radicacion">Radicación</a><a href="#mensajeria">Mensajería</a><a href="#inmediatos">Inmediatos</a><a href="#llegada">Puntualidad</a><a href="#nc">No conformidades</a></nav>
 </div></div>
 
@@ -146,7 +171,8 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;width:100%;paddin
       <div class="scroll"><table class="stack"><thead><tr><th>NC</th><th>Recepción</th><th class="r">Días resp.</th><th class="r">Días plan</th><th>ANS</th><th>Motivo</th></tr></thead><tbody id="n-list"></tbody></table></div></div>
   </div>
 </div></section>
-<footer class="band"><p class="note">Informe generado el 3 de diciembre de 2026 a partir de los datos del archivo. Los periodos van del 16 de cada mes al 15 del siguiente; el último (16 nov – 15 dic) está incompleto porque los datos llegan hasta inicios de diciembre.</p></footer>
+<footer class="band"><p class="note">Informe generado el 3 de diciembre de 2026 a partir de los datos del archivo. Los periodos van del 16 de cada mes al 15 del siguiente; el último (16 nov – 15 dic) está incompleto porque los datos llegan hasta inicios de diciembre.</p><p class="note" id="admin" hidden><label for="up">Actualizar datos del informe (archivo data.json): </label><input type="file" id="up" accept=".json,application/json"> <span id="upmsg"></span></p></footer>
+</div>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -250,8 +276,67 @@ const s1=$('m1'),s2=$('m2');PERL.forEach((m,i)=>{s1.add(new Option(m,i+1));s2.ad
 function setR(){a=+s1.value;b=+s2.value;if(a>b){[a,b]=[b,a];s1.value=a;s2.value=b}try{localStorage.setItem('ic-per',a+','+b)}catch(e){}render()}
 s1.onchange=setR;s2.onchange=setR;$('all').onclick=()=>{s1.value=1;s2.value=12;setR()};$('q').oninput=listNC;
 try{const v=(localStorage.getItem('ic-per')||'').split(',');if(v.length===2){s1.value=v[0];s2.value=v[1]}}catch(e){}
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;a=+s1.value;b=+s2.value;render();document.querySelectorAll('.fig svg').forEach(s=>ro.observe(s))}).catch(()=>{$('per').textContent='No se pudieron cargar los datos.'});
+let started=false;window.startReport=j=>{D=j;a=+s1.value;b=+s2.value;render();if(!started){started=true;document.querySelectorAll('.fig svg').forEach(s=>ro.observe(s))}};
 }
+</script>
+<script type="module">
+// ⚙ Pega aquí la configuración de tu proyecto de Firebase (Configuración del proyecto → Tus apps → Web)
+const firebaseConfig = {
+  apiKey: "AIzaSyBAmmESK2XHbWTQKX3CctyGCvkrNfNIpcs",
+  authDomain: "informe-compensar.firebaseapp.com",
+  projectId: "informe-compensar",
+  storageBucket: "informe-compensar.firebasestorage.app",
+  messagingSenderId: "1090326060645",
+  appId: "1:1090326060645:web:9e24145def84b74bf2308c"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, writeBatch, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const USUARIOS=[['viviana','Viviana'],['zuli','Zuli'],['giovanni','Giovanni'],['diana','Diana'],['lorena','Lorena'],['edduar','Edduar (administrador)']];
+const $=id=>document.getElementById(id);
+const msg=(t,k='e')=>{$('msg').textContent=t;$('msg').className='msg '+k};
+const ERR={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya tiene usuario. Usa la pestaña Ingresar.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','permission-denied':'Ese nombre ya fue registrado por otra persona.'};
+const em=e=>ERR[e.code]||('No se pudo completar: '+(e.code||e.message));
+let app,auth,db,creando=false;
+try{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){msg('Falta configurar Firebase en la página.')}
+function tab(up){$('f-in').hidden=up;$('f-up').hidden=!up;$('t-in').setAttribute('aria-selected',!up);$('t-up').setAttribute('aria-selected',up);msg('');if(up)cargarNombres()}
+$('t-in').onclick=()=>tab(false);$('t-up').onclick=()=>tab(true);
+async function cargarNombres(){
+  const s=$('nom');s.innerHTML='<option value="">Cargando…</option>';
+  let tom=new Set();try{(await getDocs(collection(db,'slots'))).forEach(d=>tom.add(d.id))}catch(e){}
+  const libres=USUARIOS.filter(u=>!tom.has(u[0]));
+  s.innerHTML='<option value="">Elige tu nombre</option>'+libres.map(u=>`<option value="${u[0]}">${u[1]}</option>`).join('');
+  if(!libres.length)msg('Todos los usuarios ya fueron creados. Usa la pestaña Ingresar.','s');
+}
+$('f-in').onsubmit=async e=>{e.preventDefault();msg('Ingresando…','s');try{await signInWithEmailAndPassword(auth,$('e1').value.trim(),$('p1').value)}catch(x){msg(em(x))}};
+$('olv').onclick=async()=>{const m=$('e1').value.trim();if(!m)return msg('Escribe tu correo y vuelve a dar clic en "Olvidé mi contraseña".');
+  try{await sendPasswordResetEmail(auth,m);msg('Te enviamos un correo para cambiar la contraseña. Revisa también la carpeta de spam.','s')}catch(x){msg(em(x))}};
+$('f-up').onsubmit=async e=>{e.preventDefault();const n=$('nom').value,m=$('e2').value.trim(),p=$('p2').value;
+  if(!n)return msg('Elige tu nombre.');if(p!==$('p3').value)return msg('Las contraseñas no coinciden.');
+  msg('Creando usuario…','s');let cred;creando=true;
+  try{cred=await createUserWithEmailAndPassword(auth,m,p)}catch(x){creando=false;return msg(em(x))}
+  try{const b=writeBatch(db);b.set(doc(db,'miembros',cred.user.uid),{nombre:n,email:m,creado:serverTimestamp()});b.set(doc(db,'slots',n),{uid:cred.user.uid,email:m});await b.commit()}
+  catch(x){try{await deleteUser(cred.user)}catch(_){}creando=false;msg(em(x));cargarNombres();return}
+  creando=false;
+  msg('Usuario creado.','s');entrar(cred.user)};
+let perfil=null;
+if(auth)onAuthStateChanged(auth,u=>{if(creando)return;if(u)entrar(u);else{document.body.classList.remove('ok');perfil=null}});
+async function entrar(u){
+  try{const m=await getDoc(doc(db,'miembros',u.uid));if(!m.exists()){msg('Tu correo no tiene un nombre asignado. Usa "Primera vez" con otro correo o pide ayuda al administrador.');await signOut(auth);return}
+    perfil=m.data();
+    const d=await getDoc(doc(db,'informe','datos'));
+    document.body.classList.add('ok');
+    $('quien').textContent=(USUARIOS.find(x=>x[0]===perfil.nombre)||[0,perfil.nombre])[1].replace(' (administrador)','');
+    $('admin').hidden=perfil.nombre!=='edduar';
+    if(d.exists())window.startReport(JSON.parse(d.data().json));
+    else $('per').textContent=perfil.nombre==='edduar'?'Todavía no hay datos cargados: sube el archivo data.json al final de la página.':'Todavía no hay datos cargados.';
+  }catch(x){msg(em(x));try{await signOut(auth)}catch(_){}}
+}
+$('salir').onclick=()=>signOut(auth);
+$('up').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('upmsg').textContent='Subiendo…';
+  try{const t=await f.text();const j=JSON.parse(t);if(!j.rad||!j.men)throw new Error('El archivo no parece ser el data.json del informe.');
+    await setDoc(doc(db,'informe','datos'),{json:t,actualizado:serverTimestamp(),por:perfil.email});window.startReport(j);$('upmsg').textContent='Datos actualizados.'}
+  catch(x){$('upmsg').textContent='Error: '+(x.message||x.code)}e.target.value=''};
 </script>
 </body>
 </html>
