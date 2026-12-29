@@ -69,6 +69,7 @@ body.ok .gate{display:none}body:not(.ok) .app{display:none}
 .msg{min-height:1.4em;font-size:14px;margin:8px 0 0}.msg.e{color:var(--acc)}.msg.s{color:var(--ok)}
 .link{background:none;border:0;color:#c24e00;text-decoration:underline;padding:6px 0;min-height:auto}
 .who{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.pw{position:relative}.pw input{padding-right:52px}.eye{position:absolute;top:0;right:0;width:48px;height:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.eye:hover{color:#ff6600}.eye svg{width:22px;height:22px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -77,12 +78,12 @@ body.ok .gate{display:none}body:not(.ok) .app{display:none}
   <img src="logo.webp" alt="Compensar"><h2>Informe de operación</h2><p class="sub">Acceso solo para el equipo autorizado.</p>
   <div class="tabs" role="tablist"><button type="button" role="tab" id="t-in" aria-selected="true">Ingresar</button><button type="button" role="tab" id="t-up" aria-selected="false">Primera vez</button></div>
   <form id="f-in"><div class="f"><label for="e1">Correo</label><input id="e1" type="email" autocomplete="email" required></div>
-    <div class="f"><label for="p1">Contraseña</label><input id="p1" type="password" autocomplete="current-password" required></div>
+    <div class="f"><label for="p1">Contraseña</label><div class="pw"><input id="p1" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="p1" aria-label="Mostrar contraseña" aria-pressed="false"></button></div></div>
     <button class="go" type="submit">Ingresar</button><button class="link" type="button" id="olv">Olvidé mi contraseña</button></form>
   <form id="f-up" hidden><div class="f"><label for="nom">¿Quién eres?</label><select id="nom" required></select></div>
     <div class="f"><label for="e2">Tu correo</label><input id="e2" type="email" autocomplete="email" required></div>
-    <div class="f"><label for="p2">Crea una contraseña (mínimo 6 caracteres)</label><input id="p2" type="password" minlength="6" autocomplete="new-password" required></div>
-    <div class="f"><label for="p3">Repite la contraseña</label><input id="p3" type="password" minlength="6" autocomplete="new-password" required></div>
+    <div class="f"><label for="p2">Crea una contraseña (mínimo 6 caracteres)</label><div class="pw"><input id="p2" type="password" minlength="6" autocomplete="new-password" required><button type="button" class="eye" data-for="p2" aria-label="Mostrar contraseña" aria-pressed="false"></button></div></div>
+    <div class="f"><label for="p3">Repite la contraseña</label><div class="pw"><input id="p3" type="password" minlength="6" autocomplete="new-password" required><button type="button" class="eye" data-for="p3" aria-label="Mostrar contraseña" aria-pressed="false"></button></div></div>
     <button class="go" type="submit">Crear mi usuario</button></form>
   <p class="msg" id="msg" role="status"></p>
 </div></div>
@@ -308,10 +309,10 @@ async function cargarNombres(){
   s.innerHTML='<option value="">Elige tu nombre</option>'+libres.map(u=>`<option value="${u[0]}">${u[1]}</option>`).join('');
   if(!libres.length)msg('Todos los usuarios ya fueron creados. Usa la pestaña Ingresar.','s');
 }
-$('f-in').onsubmit=async e=>{e.preventDefault();msg('Ingresando…','s');try{await signInWithEmailAndPassword(auth,$('e1').value.trim(),$('p1').value)}catch(x){msg(em(x))}};
+$('f-in').onsubmit=async e=>{e.preventDefault();ocultar();msg('Ingresando…','s');try{await signInWithEmailAndPassword(auth,$('e1').value.trim(),$('p1').value)}catch(x){msg(em(x))}};
 $('olv').onclick=async()=>{const m=$('e1').value.trim();if(!m)return msg('Escribe tu correo y vuelve a dar clic en "Olvidé mi contraseña".');
   try{await sendPasswordResetEmail(auth,m);msg('Te enviamos un correo para cambiar la contraseña. Revisa también la carpeta de spam.','s')}catch(x){msg(em(x))}};
-$('f-up').onsubmit=async e=>{e.preventDefault();const n=$('nom').value,m=$('e2').value.trim(),p=$('p2').value;
+$('f-up').onsubmit=async e=>{e.preventDefault();ocultar();const n=$('nom').value,m=$('e2').value.trim(),p=$('p2').value;
   if(!n)return msg('Elige tu nombre.');if(p!==$('p3').value)return msg('Las contraseñas no coinciden.');
   msg('Creando usuario…','s');let cred;creando=true;
   try{cred=await createUserWithEmailAndPassword(auth,m,p)}catch(x){creando=false;return msg(em(x))}
@@ -320,6 +321,7 @@ $('f-up').onsubmit=async e=>{e.preventDefault();const n=$('nom').value,m=$('e2')
   creando=false;
   msg('Usuario creado.','s');entrar(cred.user)};
 let perfil=null;
+function ocultar(){document.querySelectorAll('.eye').forEach(b=>{const i=document.getElementById(b.dataset.for);if(i.type==='text')b.click()})}
 if(auth)onAuthStateChanged(auth,u=>{if(creando)return;if(u)entrar(u);else{document.body.classList.remove('ok');perfil=null}});
 async function entrar(u){
   try{const m=await getDoc(doc(db,'miembros',u.uid));if(!m.exists()){msg('Tu correo no tiene un nombre asignado. Usa "Primera vez" con otro correo o pide ayuda al administrador.');await signOut(auth);return}
@@ -333,6 +335,10 @@ async function entrar(u){
   }catch(x){msg(em(x));try{await signOut(auth)}catch(_){}}
 }
 $('salir').onclick=()=>signOut(auth);
+const OJO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OJO_NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+document.querySelectorAll('.eye').forEach(b=>{b.innerHTML=OJO;b.onclick=()=>{const i=document.getElementById(b.dataset.for);const ver=i.type==='password';i.type=ver?'text':'password';b.innerHTML=ver?OJO_NO:OJO;b.setAttribute('aria-pressed',ver);b.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña');i.focus()}});
+
 $('up').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('upmsg').textContent='Subiendo…';
   try{const t=await f.text();const j=JSON.parse(t);if(!j.rad||!j.men)throw new Error('El archivo no parece ser el data.json del informe.');
     await setDoc(doc(db,'informe','datos'),{json:t,actualizado:serverTimestamp(),por:perfil.email});window.startReport(j);$('upmsg').textContent='Datos actualizados.'}
